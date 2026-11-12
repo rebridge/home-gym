@@ -1,0 +1,22 @@
+services:
+  home-gym:
+    build: .
+    image: home-gym:local
+    container_name: home-gym
+    restart: unless-stopped
+    ports:
+      # HOME_GYM_BIND picks which address the host listens on. Set it to the
+      # host's Tailscale IP (100.x.y.z) to make the app reachable from the
+      # tailnet only, or to 127.0.0.1 when `tailscale serve` fronts it.
+      - "${HOME_GYM_BIND:-0.0.0.0}:${HOME_GYM_PORT:-8080}:8080"
+    environment:
+      # Read from a .env file next to this one (git-ignored) or from the shell.
+      # Leave unset to run without the AI features.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      ANTHROPIC_EFFORT: ${ANTHROPIC_EFFORT:-medium}
+    volumes:
+      - home-gym-data:/data
+
+volumes:
+  home-gym-data:

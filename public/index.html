@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loadout</title>
+<meta name="description" content="Home workout tracker">
+<meta name="theme-color" content="#F1F0EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loadout">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">Load<b>out</b></div>
+    <span class="pill" id="syncpill" role="status"><span class="dot"></span><span id="synctext">Connecting</span></span>
+  </header>
+
+  <!-- TODAY -->
+  <section class="view active" id="view-today">
+    <div id="resume-banner" hidden></div>
+    <div class="block">
+      <div class="eyebrow" id="today-date"></div>
+      <button class="start" id="start-btn">
+        <span class="big" id="start-title">Start</span>
+        <span class="sub" id="start-sub"></span>
+      </button>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" id="warmup-only">Just warm up</button>
+        <button class="btn sm" id="pick-plan">Pick a plan</button>
+        <button class="btn sm" id="ai-plan-today">Ask AI for today</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Quick log</div>
+      <div class="quick" style="margin-top:8px">
+        <input type="text" id="quick-input" placeholder="pull-ups 5,4,3 · goblet squat 3x10 @22.5" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Quick log">
+        <button class="btn primary" id="quick-btn">Log</button>
+      </div>
+      <div class="small muted" style="margin-top:6px">Name + sets×reps, a list of reps, or seconds. Weight with @. No session needed.</div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>This week</h2><span class="small muted" id="week-range"></span></div>
+      <div class="stats" id="week-stats"></div>
+      <div class="chart" id="week-chart" role="img" aria-label="Sets logged per day this week"></div>
+      <div class="days" id="week-days"></div>
+    </div>
+
+    <div class="card" id="last-card"></div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="view" id="view-chat">
+    <div class="chips" id="chat-chips">
+      <button class="chip" data-q="Plan me a 20 minute full-body workout for today.">20-min full body</button>
+      <button class="chip" data-q="Log pull-ups 5, 4, 3 and push-ups 3x12.">Log by text</button>
+      <button class="chip" data-q="How is my progress on the pull-up bar over the last few weeks?">Progress check</button>
+      <button class="chip" data-q="Make a beginner-friendly 3-day rotation using my equipment and save it as plans.">Build a rotation</button>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="chatbar">
+      <input type="text" id="chat-input" placeholder="Log, plan, or ask…" autocomplete="off" enterkeyhint="send" aria-label="Message the coach">
+      <button class="btn primary" id="chat-send">Send</button>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="view" id="view-plans">
+    <div class="card" id="gen-card">
+      <h2>Generate a workout</h2>
+      <div class="small muted" id="gen-scope"></div>
+      <div class="stack" style="margin-top:10px">
+        <textarea id="gen-prompt" rows="3" placeholder="What do you want today? e.g. 25 minutes, pulling focus, go easy on the shoulders" aria-label="Describe the workout you want"></textarea>
+        <div class="chips" id="gen-focus" role="group" aria-label="Focus">
+          <button class="chip" data-f="full body">Full body</button><button class="chip" data-f="upper push">Push</button><button class="chip" data-f="upper pull">Pull</button><button class="chip" data-f="legs and core">Legs &amp; core</button><button class="chip" data-f="easy recovery">Easy day</button>
+        </div>
+        <div class="row nowrap">
+          <select id="gen-template" class="grow" aria-label="Base plan"></select>
+          <select id="gen-minutes" class="narrow" aria-label="Time available">
+            <option value="">Any length</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option>
+          </select>
+        </div>
+        <button class="btn primary full" id="gen-btn">Generate</button>
+        <div id="gen-out"></div>
+      </div>
+    </div>
+    <div id="groups-out" class="stack"></div>
+    <div class="card" id="tpl-editor">
+      <h2 id="tpl-editor-title">New plan</h2>
+      <div class="small muted">One exercise per line: <code>Goblet Squat 3x10 @22.5 rest 60</code>. Seconds: <code>Plank 3x45s</code>.</div>
+      <div class="stack" style="margin-top:8px">
+        <input type="text" id="tpl-name" placeholder="Plan name" autocomplete="off">
+        <input type="text" id="tpl-group" placeholder="Group (optional, e.g. Push / Pull / Legs)" list="group-names" autocomplete="off">
+        <datalist id="group-names"></datalist>
+        <textarea id="tpl-body" placeholder="Goblet Squat 3x10 @22.5&#10;Pull-up 3x5&#10;Plank 3x45s" autocapitalize="off"></textarea>
+        <div class="row">
+          <button class="btn primary" id="tpl-save">Save plan</button>
+          <button class="btn ghost" id="tpl-clear">Clear</button>
+          <button class="btn ghost danger" id="tpl-delete" hidden>Delete</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="view" id="view-log">
+    <div class="card"><h2>Personal bests</h2><div class="list" id="prs"></div></div>
+    <div class="card"><h2>History</h2><div class="list" id="history"></div></div>
+  </section>
+
+  <!-- GEAR -->
+  <section class="view" id="view-gear">
+    <div class="card">
+      <h2>Equipment</h2>
+      <div class="small muted">What you actually have. The exercise picker, the warm-up and the AI only use what is checked.</div>
+      <div class="eqlist">
+        <label class="eqrow"><input type="checkbox" id="eq-db"><span>Adjustable dumbbells</span></label>
+        <label class="eqrow"><input type="checkbox" id="eq-bar"><span>Pull-up bar</span></label>
+        <label class="eqrow"><input type="checkbox" id="eq-ball"><span>Yoga ball</span></label>
+        <div class="eqrow"><span>Bodyweight and a chair</span><span class="small muted">always on</span></div>
+      </div>
+      <div class="small muted" id="eq-count" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Dumbbell plates</h2>
+      <div class="small muted">Count of each plate you own. Loadouts assume both dumbbells loaded evenly.</div>
+      <div class="plate-grid" style="margin-top:10px">
+        <label>4.5 lb plates<input type="number" id="p45" min="0" step="1" inputmode="numeric"></label>
+        <label>3.5 lb plates<input type="number" id="p35" min="0" step="1" inputmode="numeric"></label>
+        <label>2.5 lb plates<input type="number" id="p25" min="0" step="1" inputmode="numeric"></label>
+      </div>
+      <div class="plate-grid" style="margin-top:8px">
+        <label>Handle weight (lb)<input type="number" id="handle" min="0" step="0.5" inputmode="decimal"></label>
+        <label>Default rest (s)<input type="number" id="rest" min="10" step="5" inputmode="numeric"></label>
+        <label>Warm-up (s)<input type="number" id="warmsec" min="10" step="5" inputmode="numeric"></label>
+      </div>
+      <div style="margin-top:10px"><div class="eyebrow">Per-dumbbell weights you can build</div><div class="weights" id="weights-both" style="margin-top:6px"></div></div>
+      <div style="margin-top:10px"><div class="eyebrow">Single dumbbell / kettlebell grip</div><div class="weights" id="weights-single" style="margin-top:6px"></div></div>
+    </div>
+    <div class="card">
+      <h2>Goal</h2>
+      <div class="small muted">The AI reads this whenever it plans for you.</div>
+      <textarea id="goal" style="margin-top:8px;min-height:70px" placeholder="e.g. Get to 5 clean pull-ups. Keep sessions under 30 minutes on weekdays."></textarea>
+      <button class="btn sm" id="save-goal" style="margin-top:8px">Save</button>
+    </div>
+    <div class="card">
+      <h2>AI coach</h2>
+      <div class="small" id="ai-status"></div>
+    </div>
+    <div class="card">
+      <h2>On your phone</h2>
+      <div class="small">Open this page in Safari, tap Share, then <b>Add to Home Screen</b> (in Chrome on Android: menu, then <b>Add to Home screen</b>). It opens like an app, and every device on your tailnet sees the same logs.</div>
+    </div>
+    <div class="card">
+      <h2>Your data</h2>
+      <div class="small muted">Everything lives in one file on the server's data volume.</div>
+      <div class="row" style="margin-top:10px">
+        <a class="btn sm" href="/api/export" download>Export JSON</a>
+        <button class="btn sm ghost" id="import-toggle">Import</button>
+      </div>
+      <div id="import-box" hidden style="margin-top:10px">
+        <div class="small muted">Paste an export from this app, or the JSON from the original Loadout artifact's Export data box. Sessions, plans and workout settings are merged in; food data is ignored.</div>
+        <textarea id="import-text" class="mono" style="margin-top:8px" placeholder='{"sessions": {…}, "templates": {…}, "settings": {…}}' autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+        <button class="btn sm primary" id="import-go" style="margin-top:8px">Import data</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button class="tab on" data-view="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Today</button>
+  <button class="tab" data-view="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Chat</button>
+  <button class="tab" data-view="plans"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Plans</button>
+  <button class="tab" data-view="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Log</button>
+  <button class="tab" data-view="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>Gear</button>
+</div></nav>
+
+<!-- SESSION -->
+<div class="session" id="session" aria-modal="true" role="dialog" aria-label="Workout session"><div class="in" id="session-in"></div></div>
+<div class="restpanel" id="restpanel" role="dialog" aria-label="Rest timer">
+  <div class="lbl">Rest</div>
+  <div class="clock rest" id="rest-clock">0:00</div>
+  <div class="upnext" id="rest-next"></div>
+  <div class="row">
+    <button class="btn" id="rest-plus">+30s</button>
+    <button class="btn primary" id="rest-skip">Go</button>
+  </div>
+</div>
+<div class="picker" id="picker"><div class="sheet" role="dialog" aria-label="Add exercise">
+  <div class="row between"><h2 id="picker-title">Add exercise</h2><button class="btn sm" id="picker-close">Close</button></div>
+  <input type="text" id="picker-search" placeholder="Search…" autocomplete="off" aria-label="Search exercises">
+  <div class="list" id="picker-list"></div>
+</div></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
