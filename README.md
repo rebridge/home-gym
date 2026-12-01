@@ -60,7 +60,13 @@ By default the container listens on every interface of the host, which includes 
 
 ### Serving it under a path
 
-The front end uses only relative URLs, so a reverse proxy can serve the app under a path such as `https://<machine>/gym/`, as long as it strips the path before passing requests on and redirects `/gym` to `/gym/`. With Caddy: `redir /gym /gym/ 308` and `handle_path /gym/* { reverse_proxy home-gym:8080 }`. Each address keeps its own offline copy on a device, so let the pill show *Synced* before switching a phone to a new address.
+The front end uses only relative URLs, so the app can share one tailnet address with other apps, at a path such as `https://<machine-name>.<tailnet>.ts.net/gym/`. With `HOME_GYM_BIND=127.0.0.1` (and a free `HOME_GYM_PORT`, e.g. `8081`) in `.env`:
+
+```sh
+tailscale serve --bg --set-path /gym http://127.0.0.1:8081
+```
+
+Open it with the trailing slash (`/gym/`). Each address keeps its own offline copy on a device, so let the pill show *Synced* before switching a phone to a new address.
 
 ## How the AI is scoped to your equipment
 
