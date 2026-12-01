@@ -4,11 +4,11 @@ import { Store } from './store.js';
 import { Session } from './session.js';
 import { generateForToday } from './plans.js';
 import { $, $$, esc, toast, api, today, fmtDate, fmtDay, showView } from './ui.js';
-import { EX } from '/shared/library.js';
+import { EX } from '../shared/library.js';
 import {
   mmss, nextPlan, planFromTemplate, weekStats, sortedSessions, setsText, bests, parseEntries, quickLogSession,
   availableEx, achievable,
-} from '/shared/logic.js';
+} from '../shared/logic.js';
 
 const sessionLines = (s) =>
   s.entries.map((e) => `<div class="exline"><span>${esc(e.exercise)}</span><span class="r">${esc(setsText(e))}</span></div>`).join('') || '<div class="small muted">No sets logged.</div>';
@@ -160,7 +160,7 @@ function initGear() {
       return toast('That is not valid JSON. Paste the whole export.', 3000);
     }
     try {
-      const r = await api('POST', '/api/import', json);
+      const r = await api('POST', 'api/import', json);
       $('#import-text').value = '';
       $('#import-box').hidden = true;
       const n = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;

@@ -3,8 +3,8 @@
 // locally at once and wait in an outbox until the server has them; changes made on
 // other devices arrive over a server-sent event stream.
 
-import { DEFAULT_SETTINGS } from '/shared/library.js';
-import { mergeSettings, uid } from '/shared/logic.js';
+import { DEFAULT_SETTINGS } from '../shared/library.js';
+import { mergeSettings, uid } from '../shared/logic.js';
 import { api, toast } from './ui.js';
 
 const CACHE_KEY = 'loadout.cache.v1';
@@ -68,7 +68,7 @@ export const Store = {
   /** Fetch the server's copy, then re-apply anything still waiting in the outbox on top of it. */
   async refresh() {
     try {
-      const s = await api('GET', '/api/state');
+      const s = await api('GET', 'api/state');
       const active = this.holdActive ? this.data.active : s.active;
       this.data = { sessions: s.sessions || {}, templates: s.templates || {}, settings: mergeSettings(s.settings, {}), active };
       this.ai = s.ai || { enabled: false };
@@ -84,7 +84,7 @@ export const Store = {
   },
 
   listen() {
-    const es = new EventSource('/api/events');
+    const es = new EventSource('api/events');
     let dropped = false;
     es.onopen = () => { if (dropped) { dropped = false; this.refresh(); } };
     es.onerror = () => { dropped = true; this.setOnline(false); };
@@ -165,10 +165,10 @@ export const Store = {
         const op = this.outbox[0];
         op.sending = true;
         try {
-          if (op.type === 'put') await api('PUT', `/api/${op.coll}/${op.id}`, op.doc);
-          else if (op.type === 'del') await api('DELETE', `/api/${op.coll}/${op.id}`);
-          else if (op.type === 'settings') await api('PATCH', '/api/settings', op.patch);
-          else if (op.type === 'active') await api('PUT', '/api/active', { session: op.session });
+          if (op.type === 'put') await api('PUT', `api/${op.coll}/${op.id}`, op.doc);
+          else if (op.type === 'del') await api('DELETE', `api/${op.coll}/${op.id}`);
+          else if (op.type === 'settings') await api('PATCH', 'api/settings', op.patch);
+          else if (op.type === 'active') await api('PUT', 'api/active', { session: op.session });
         } catch (e) {
           op.sending = false;
           if (e.offline || !e.status || e.status >= 500) { this.setOnline(false); return; }

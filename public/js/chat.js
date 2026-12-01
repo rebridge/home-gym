@@ -6,7 +6,7 @@ import { Store } from './store.js';
 import { planCard } from './plans.js';
 import { quickLogText } from './views.js';
 import { $, api, today, showView } from './ui.js';
-import { quickLogSummary } from '/shared/logic.js';
+import { quickLogSummary } from '../shared/logic.js';
 
 const turns = [];
 let busy = false;
@@ -46,7 +46,7 @@ async function send(text) {
   $('#chat-send').disabled = true;
   const wait = add('ai wait', 'Thinking');
   try {
-    const r = await api('POST', '/api/ai/chat', { turns: turns.slice(-16), today: today() });
+    const r = await api('POST', 'api/ai/chat', { turns: turns.slice(-16), today: today() });
     wait.remove();
     for (const change of r.changes || []) Store.applyRemote(change);
     for (const ev of r.events || []) {
