@@ -4,11 +4,11 @@
 import { Store } from './store.js';
 import { Session } from './session.js';
 import { $, $$, esc, toast, api, today } from './ui.js';
-import { EQUIPMENT } from '/shared/library.js';
+import { EQUIPMENT } from '../shared/library.js';
 import {
   uid, haveEq, groupsOf, allTemplates, templateById, nextPlan, planFromTemplate, runnablePlan, parseTemplateBody,
   templateToText, EQ_LABELS,
-} from '/shared/logic.js';
+} from '../shared/logic.js';
 
 /* ---- plan card (generated or proposed workouts) ---- */
 export function planCard(plan, { dropped = [] } = {}) {
@@ -57,7 +57,7 @@ async function generate() {
   out.innerHTML = '<div class="msg ai wait" style="max-width:100%">Building your workout</div>';
   btn.disabled = true;
   try {
-    const r = await api('POST', '/api/ai/workout', {
+    const r = await api('POST', 'api/ai/workout', {
       prompt: $('#gen-prompt').value.trim(),
       focus,
       minutes: $('#gen-minutes').value || null,

@@ -58,6 +58,10 @@ By default the container listens on every interface of the host, which includes 
 - Set `HOME_GYM_BIND` in `.env` to the host's Tailscale IP (`tailscale ip -4`).
 - Or set `HOME_GYM_BIND=127.0.0.1` and let Tailscale front it with HTTPS: `tailscale serve --bg 8080`. The app is then at `https://<machine-name>.<tailnet>.ts.net`. HTTPS also lets the phone keep its screen on during a session, which browsers only allow on secure pages.
 
+### Serving it under a path
+
+The front end uses only relative URLs, so a reverse proxy can serve the app under a path such as `https://<machine>/gym/`, as long as it strips the path before passing requests on and redirects `/gym` to `/gym/`. With Caddy: `redir /gym /gym/ 308` and `handle_path /gym/* { reverse_proxy home-gym:8080 }`. Each address keeps its own offline copy on a device, so let the pill show *Synced* before switching a phone to a new address.
+
 ## How the AI is scoped to your equipment
 
 Workouts come from a prompt on the Plans tab ("25 minutes, pulling focus, go easy on the shoulders"), optionally with a focus, a time limit and a saved plan to base it on. Three things keep the result to what you own:

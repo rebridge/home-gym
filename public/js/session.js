@@ -4,11 +4,11 @@
 
 import { Store } from './store.js';
 import { $, $$, esc, toast, beep, showView } from './ui.js';
-import { EQ_NAMES } from '/shared/library.js';
+import { EQ_NAMES } from '../shared/library.js';
 import {
   uid, mmss, localDate, norm, warmups, availableEx, achievable, nearest, loadoutText, stepWeight, exEq, isWeightedEq,
   exUnit, findEx, lastSetsOf,
-} from '/shared/logic.js';
+} from '../shared/logic.js';
 
 const RING = 628; // circumference of the warm-up ring (r = 100)
 

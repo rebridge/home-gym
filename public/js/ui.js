@@ -1,5 +1,5 @@
 // DOM helpers shared by every screen.
-import { localDate } from '/shared/logic.js';
+import { localDate } from '../shared/logic.js';
 
 export const $ = (s, root = document) => root.querySelector(s);
 export const $$ = (s, root = document) => [...root.querySelectorAll(s)];

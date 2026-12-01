@@ -155,3 +155,14 @@ test('the page, shared modules and fonts are served', async () => {
     await app.close();
   }
 });
+
+test('the front end only uses relative URLs, so the app works under a path prefix', async () => {
+  const root = path.resolve(import.meta.dirname, '..', 'public');
+  const files = ['index.html', 'styles.css', 'manifest.webmanifest', ...(await fs.readdir(path.join(root, 'js'))).map((f) => 'js/' + f)];
+  for (const f of files) {
+    const text = await fs.readFile(path.join(root, f), 'utf8');
+    // A quote, backtick or "url(" followed by "/" and a word: "/api/...", '/shared/...', url(/fonts/...).
+    const hits = text.match(/(["'`]|url\()\/(?=[a-z])/gi) || [];
+    assert.deepEqual(hits, [], `${f} has a root-absolute URL`);
+  }
+});
