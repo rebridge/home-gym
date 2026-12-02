@@ -12,6 +12,9 @@ const require = createRequire(import.meta.url);
 const fontDir = (pkg) => path.join(path.dirname(require.resolve(`${pkg}/package.json`)), 'files');
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
+// The one inline script in index.html (adds a missing trailing slash). Changing it means updating this hash; a test checks it.
+export const SLASH_SCRIPT_HASH = 'sha256-gZGX7wH6N4pnj1RYnMKk4rxob1qFvgCDY582Yitnrxo=';
+
 const CLEAN = { sessions: cleanSession, templates: cleanTemplate };
 
 export function createApp({ store, ai }) {
@@ -19,7 +22,7 @@ export function createApp({ store, ai }) {
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.set({
-      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'",
+      'Content-Security-Policy': `default-src 'self'; script-src 'self' '${SLASH_SCRIPT_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'`,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
     });

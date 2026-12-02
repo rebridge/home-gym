@@ -4,6 +4,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { startApp } from './helpers/harness.js';
 import { Store } from '../server/store.js';
+import { SLASH_SCRIPT_HASH } from '../server/app.js';
+import crypto from 'node:crypto';
 
 const session = (id, date = '2026-11-12') => ({
   id, date, startedAt: date + 'T10:00:00.000Z', endedAt: date + 'T10:30:00.000Z', planName: 'Full Body A', templateId: 'b-fba',
@@ -165,4 +167,11 @@ test('the front end only uses relative URLs, so the app works under a path prefi
     const hits = text.match(/(["'`]|url\()\/(?=[a-z])/gi) || [];
     assert.deepEqual(hits, [], `${f} has a root-absolute URL`);
   }
+});
+
+test('the inline trailing-slash script matches the hash the CSP allows', async () => {
+  const html = await fs.readFile(path.resolve(import.meta.dirname, '..', 'public', 'index.html'), 'utf8');
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.equal(scripts.length, 1);
+  assert.equal('sha256-' + crypto.createHash('sha256').update(scripts[0]).digest('base64'), SLASH_SCRIPT_HASH);
 });
